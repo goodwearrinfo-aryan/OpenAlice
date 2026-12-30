@@ -1,30 +1,59 @@
 # Contributing to OpenAlice
 
-Thanks for your interest in OpenAlice!
+Thank you for taking the time to improve OpenAlice. Bug reports, reproducible test cases, documentation corrections, and carefully scoped pull requests are welcome.
 
-## Issues — Yes, Please
+OpenAlice can connect to brokerage accounts and may be configured to submit financial orders. Contributions therefore receive risk-based review. A pull request is not automatically trusted because it comes from a known contributor.
 
-We actively welcome issues of all kinds:
+## Before opening a pull request
 
-- Bug reports
-- Feature requests
-- Questions about architecture or usage
-- Ideas for improvement
+1. Open or find an issue describing the problem or proposed change.
+2. Explain the affected package, user-visible behavior, and any security or trading implications.
+3. Keep the change focused. Split unrelated work into separate pull requests.
+4. Never include credentials, account identifiers, private market data, logs containing secrets, or screenshots exposing personal information.
 
-The more detail you provide, the faster we can act on it. Screenshots, logs, and steps to reproduce are always helpful.
+For substantial changes, discuss the design in an issue first. Maintainers may close or request changes to work that expands the execution or credential surface without an adequate security design.
 
-## Pull Requests — Not Accepted
+## Areas suitable for community pull requests
 
-**We do not accept external pull requests.** This is not a reflection on the quality of contributions — it's a security decision.
+The following are generally suitable, subject to review:
 
-OpenAlice is a trading agent that executes real financial operations. Every line of code that runs has direct access to exchange accounts and API keys. Accepting external code — even well-intentioned code — introduces supply chain risk that we cannot afford. A single malicious dependency update, a subtle logic change in order execution, or a backdoor in a utility function could result in real financial loss.
+- Documentation, examples, and typo fixes.
+- Unit tests and test fixtures that use mock or paper-only data.
+- Reproducible bug reports and non-sensitive diagnostic improvements.
+- Isolated UI, accessibility, and developer-experience improvements.
+- Non-execution code improvements with clear tests and limited scope.
 
-We review and implement all changes internally to maintain full control over the security surface.
+## High-risk areas
 
-## How to Contribute Without Code
+Changes to broker adapters, order construction, order routing, position sizing, risk guards, credential storage, authentication, permission boundaries, or production execution paths require explicit maintainer review. Maintainers may request a threat model, additional tests, or independent review before deciding whether to merge.
 
-The best way to help is to **open an issue**. If you've found a bug or have an idea, file it — we read every issue and often ship fixes the same day. Your feedback directly shapes the roadmap.
+Do not test against live brokerage accounts or real funds as part of a contribution. Use mocks, fixtures, or paper/sandbox environments.
 
-## Security Issues
+## Development and validation
 
-If you discover a security vulnerability, please **do not** open a public issue. Instead, email the maintainers directly. Responsible disclosure is appreciated.
+Use the package manager and scripts declared in the repository's root `package.json`:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+pnpm test
+pnpm test:smoke
+```
+
+Run the checks relevant to the changed package. Include the commands run and their results in the pull-request description. If a check cannot be run, state why; do not report an unrun check as passing.
+
+## Pull request checklist
+
+- [ ] The change has a clear issue or problem statement.
+- [ ] The diff is focused and does not include unrelated generated files.
+- [ ] Tests or fixtures cover the behavior where practical.
+- [ ] Documentation is updated when behavior or setup changes.
+- [ ] No secrets, private user data, or live account information are included.
+- [ ] Trading and security implications are explicitly described.
+- [ ] Validation commands and actual results are recorded.
+
+Maintainers retain responsibility for review and merge decisions. Opening a pull request does not guarantee acceptance.
+
+## Security vulnerabilities
+
+Please do not disclose exploitable vulnerabilities in public issues or pull requests. Follow the private reporting instructions in [SECURITY.md](SECURITY.md).
