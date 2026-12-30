@@ -1,34 +1,41 @@
-name: openalice nightly test + build
+name: OpenAlice nightly test and build
 
 on:
   schedule:
-    - cron: '0 1 * * *'   # 01:00 UTC daily
+    - cron: "0 1 * * *"
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-${{ github.workflow }}
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-
-      - name: Install
-        run: npm ci  # or pnpm install
-
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
       - name: Run tests
-        run: pnpm test --run
-
+        run: pnpm test
       - name: Build
         run: pnpm build
-
-      - name: Upload artifacts
+      - name: Upload build and coverage artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: openalice-test
+          name: openalice-nightly-${{ github.run_number }}
           path: |
             coverage/
             dist/
+          if-no-files-found: ignore
+          retention-days: 7
